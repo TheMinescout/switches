@@ -122,6 +122,39 @@
       "tags": ["layout", "density", "cards"],
       "anchor": "10-view-density-switch",
       "quiz": { "detail": "View density (Comfortable / Compact)" }
+    },
+    {
+      "number": "11",
+      "slug": "font-size-switch",
+      "name": "Text size switch",
+      "summary": "Small / Default / Large pill that scales a reading sample and its line height.",
+      "category": "appearance",
+      "options": 3,
+      "tags": ["typography", "accessibility", "localStorage"],
+      "anchor": "11-text-size-switch",
+      "quiz": { "detail": "Text size (Small / Default / Large)" }
+    },
+    {
+      "number": "12",
+      "slug": "time-format-switch",
+      "name": "Time format switch",
+      "summary": "12-hour / 24-hour toggle that reformats a live schedule from stored minutes.",
+      "category": "measurement",
+      "options": 2,
+      "tags": ["time", "formatting", "localStorage"],
+      "anchor": "12-time-format-switch",
+      "quiz": { "detail": "Time format (12-hour / 24-hour)" }
+    },
+    {
+      "number": "13",
+      "slug": "stock-status-switch",
+      "name": "Stock status switch",
+      "summary": "In stock / Sold out control that updates a product badge, note and button.",
+      "category": "status",
+      "options": 2,
+      "tags": ["commerce", "availability", "product card"],
+      "anchor": "13-stock-status-switch",
+      "quiz": { "detail": "Stock state (In stock / Sold out)" }
     }
   ]
 }

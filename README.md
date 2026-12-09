@@ -1,6 +1,6 @@
 # Switches
 
-Ten zero-dependency UI switches in plain HTML, CSS and JavaScript. No framework,
+Thirteen zero-dependency UI switches in plain HTML, CSS and JavaScript. No framework,
 no build step, no CDN. Copy one into any page and it works.
 
 **Showcase:** [index.html](index.html) &middot; [GitHub Pages](https://theminescout.github.io/switches/)
@@ -64,6 +64,17 @@ Prefer a flat list? Jump to the [switch library](#switch-library).
 
 </details>
 
+<details>
+<summary>Time format (12-hour / 24-hour)</summary>
+
+**Time format switch** — 12-hour / 24-hour toggle that reformats a live schedule from stored minutes.
+
+- [Jump to the animated preview](#12-time-format-switch)
+- [How to add it](time-format-switch/how-to-add.md)
+- [Live demo](https://theminescout.github.io/switches/time-format-switch/example.html)
+
+</details>
+
 </details>
 
 </details>
@@ -116,11 +127,29 @@ Prefer a flat list? Jump to the [switch library](#switch-library).
 <details>
 <summary>3 options</summary>
 
+**Step 3 — Which one fits?** Pick the closest match.
+
+<details>
+<summary>Colour theme (Light / Dark / System)</summary>
+
 **Theme appearance switch** — Light / Dark / System segmented pill with localStorage persistence.
 
 - [Jump to the animated preview](#03-theme-appearance-switch)
 - [How to add it](theme-appearance-switch/how-to-add.md)
 - [Live demo](https://theminescout.github.io/switches/theme-appearance-switch/example.html)
+
+</details>
+
+<details>
+<summary>Text size (Small / Default / Large)</summary>
+
+**Text size switch** — Small / Default / Large pill that scales a reading sample and its line height.
+
+- [Jump to the animated preview](#11-text-size-switch)
+- [How to add it](font-size-switch/how-to-add.md)
+- [Live demo](https://theminescout.github.io/switches/font-size-switch/example.html)
+
+</details>
 
 </details>
 
@@ -170,11 +199,29 @@ Prefer a flat list? Jump to the [switch library](#switch-library).
 <details>
 <summary>2 options</summary>
 
+**Step 3 — Which one fits?** Pick the closest match.
+
+<details>
+<summary>Studio status (Available / Booked)</summary>
+
 **Availability status switch** — Available / Booked studio status badge for freelancer headers.
 
 - [Jump to the animated preview](#09-availability-status-switch)
 - [How to add it](availability-status-switch/how-to-add.md)
 - [Live demo](https://theminescout.github.io/switches/availability-status-switch/example.html)
+
+</details>
+
+<details>
+<summary>Stock state (In stock / Sold out)</summary>
+
+**Stock status switch** — In stock / Sold out control that updates a product badge, note and button.
+
+- [Jump to the animated preview](#13-stock-status-switch)
+- [How to add it](stock-status-switch/how-to-add.md)
+- [Live demo](https://theminescout.github.io/switches/stock-status-switch/example.html)
+
+</details>
 
 </details>
 
@@ -202,6 +249,9 @@ The table below is also generated from [`switches.json`](switches.json). Run
 | 08 | [Privacy consent switch](privacy-consent-switch/example.html) | Privacy & consent | Essential / Analytics consent toggle with a live plain-language summary. |
 | 09 | [Availability status switch](availability-status-switch/example.html) | Availability & status | Available / Booked studio status badge for freelancer headers. |
 | 10 | [View density switch](view-density-switch/example.html) | Appearance & layout | Comfortable / Compact toggle that re-spaces a sample card grid. |
+| 11 | [Text size switch](font-size-switch/example.html) | Appearance & layout | Small / Default / Large pill that scales a reading sample and its line height. |
+| 12 | [Time format switch](time-format-switch/example.html) | Measurement & units | 12-hour / 24-hour toggle that reformats a live schedule from stored minutes. |
+| 13 | [Stock status switch](stock-status-switch/example.html) | Availability & status | In stock / Sold out control that updates a product badge, note and button. |
 <!-- AUTO-GENERATED:SWITCH-TABLE END -->
 
 ## 01. mm | in unit switch
@@ -315,6 +365,37 @@ card padding and how much detail each card shows, without swapping any content.
 - [Live example](view-density-switch/example.html) &middot; [GitHub Pages](https://theminescout.github.io/switches/view-density-switch/example.html)
 - [How to add it](view-density-switch/how-to-add.md)
 
+## 11. Text size switch
+
+![Animated preview of the text size switch](previews/font-size-switch.gif)
+
+A `Small | Default | Large` control for long-form pages. It scales a reading
+sample and its line height, and remembers the choice, so readers can pick what
+feels comfortable.
+
+- [Live example](font-size-switch/example.html) &middot; [GitHub Pages](https://theminescout.github.io/switches/font-size-switch/example.html)
+- [How to add it](font-size-switch/how-to-add.md)
+
+## 12. Time format switch
+
+![Animated preview of the time format switch](previews/time-format-switch.gif)
+
+A `12-hour | 24-hour` toggle for schedules. Times are stored as minutes and
+formatted at render, so every row stays in sync.
+
+- [Live example](time-format-switch/example.html) &middot; [GitHub Pages](https://theminescout.github.io/switches/time-format-switch/example.html)
+- [How to add it](time-format-switch/how-to-add.md)
+
+## 13. Stock status switch
+
+![Animated preview of the stock status switch](previews/stock-status-switch.gif)
+
+An `In stock | Sold out` control for product pages. The badge, note and call to
+action change together, and the image fades while the item is unavailable.
+
+- [Live example](stock-status-switch/example.html) &middot; [GitHub Pages](https://theminescout.github.io/switches/stock-status-switch/example.html)
+- [How to add it](stock-status-switch/how-to-add.md)
+
 ## Use a switch
 
 1. Open a switch folder and view `example.html`. It is self-contained: one HTML
@@ -348,7 +429,7 @@ the demo card, and written to `previews/`.
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
-python3 scripts/capture_previews.py            # all ten GIFs
+python3 scripts/capture_previews.py            # all thirteen GIFs
 python3 scripts/capture_previews.py --only mm-in-unit-switch
 ```
 

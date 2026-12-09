@@ -39,6 +39,9 @@ SWITCHES = [
     "privacy-consent-switch",
     "availability-status-switch",
     "view-density-switch",
+    "font-size-switch",
+    "time-format-switch",
+    "stock-status-switch",
 ]
 
 MANIFEST = ROOT / "switches.json"
@@ -514,13 +517,109 @@ class SwitchCollectionTest(unittest.TestCase):
         self.assertEqual(grid.get_attribute("data-density"), "comfortable")
         self.assert_clean("view-density-switch")
 
+    # --- Text size -------------------------------------------------------
+
+    def test_font_size_switch_scales_and_persists(self):
+        self.open("font-size-switch/example.html")
+        sample = self.page.locator("#reading-sample")
+        self.assertEqual(sample.get_attribute("data-size"), "default")
+        default_size = sample.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+        self.assertAlmostEqual(default_size, 16, places=0)
+
+        self.page.locator(".font-size-switch__option[data-size='large']").click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(sample.get_attribute("data-size"), "large")
+        large_size = sample.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+        self.assertGreater(large_size, default_size)
+        self.assertIn("Large text", self.page.locator("#size-summary").inner_text())
+        self.assertEqual(
+            self.page.evaluate("localStorage.getItem('font-size-switch')"), "large"
+        )
+
+        self.page.reload(wait_until="load")
+        self.page.wait_for_timeout(300)
+        self.assertEqual(sample.get_attribute("data-size"), "large")
+
+        self.page.locator(".font-size-switch__option[data-size='small']").click()
+        self.page.wait_for_timeout(400)
+        small_size = sample.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+        self.assertLess(small_size, default_size)
+        self.assertIn("Small text", self.page.locator("#size-summary").inner_text())
+
+        self.page.locator(".font-size-switch__option[data-size='default']").click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(sample.get_attribute("data-size"), "default")
+        self.assert_clean("font-size-switch")
+
+    # --- Time format -----------------------------------------------------
+
+    def test_time_format_switch_reformats_and_persists(self):
+        self.open("time-format-switch/example.html")
+        times = self.page.locator(".schedule__time")
+        self.assertEqual(times.first.inner_text(), "7:30 AM")
+        self.assertEqual(times.nth(1).inner_text(), "12:00 PM")
+
+        self.page.locator(".time-format-switch__option[data-format='24']").click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(times.first.inner_text(), "07:30")
+        self.assertEqual(times.nth(1).inner_text(), "12:00")
+        self.assertEqual(times.nth(2).inner_text(), "18:45")
+        self.assertEqual(times.nth(3).inner_text(), "21:15")
+        self.assertIn("24-hour clock", self.page.locator("#zone-label").inner_text())
+        self.assertEqual(
+            self.page.evaluate("localStorage.getItem('time-format-switch')"), "24"
+        )
+
+        self.page.reload(wait_until="load")
+        self.page.wait_for_timeout(300)
+        self.assertEqual(times.first.inner_text(), "07:30")
+
+        self.page.locator(".time-format-switch__option[data-format='12']").click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(times.first.inner_text(), "7:30 AM")
+        self.assertEqual(times.nth(3).inner_text(), "9:15 PM")
+        self.assert_clean("time-format-switch")
+
+    # --- Stock status ----------------------------------------------------
+
+    def test_stock_status_switch_updates_product_and_persists(self):
+        self.open("stock-status-switch/example.html")
+        product = self.page.locator("#product")
+        badge = self.page.locator("#stock-badge")
+        cta = self.page.locator("#product-cta")
+        self.assertEqual(product.get_attribute("data-stock"), "in")
+        self.assertEqual(badge.get_attribute("data-stock"), "in")
+        self.assertEqual(badge.text_content().strip(), "In stock")
+        self.assertEqual(cta.inner_text(), "Add to cart")
+
+        self.page.locator(".stock-switch__option[data-stock='out']").click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(product.get_attribute("data-stock"), "out")
+        self.assertEqual(badge.get_attribute("data-stock"), "out")
+        self.assertEqual(badge.text_content().strip(), "Sold out")
+        self.assertEqual(cta.inner_text(), "Join waitlist")
+        self.assertIn("Back in January", self.page.locator("#stock-note").inner_text())
+        self.assertEqual(
+            self.page.evaluate("localStorage.getItem('stock-status-switch')"), "out"
+        )
+
+        self.page.reload(wait_until="load")
+        self.page.wait_for_timeout(300)
+        self.assertEqual(badge.text_content().strip(), "Sold out")
+
+        self.page.locator(".stock-switch__option[data-stock='in']").click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(badge.text_content().strip(), "In stock")
+        self.assertEqual(cta.inner_text(), "Add to cart")
+        self.assert_clean("stock-status-switch")
+
     # --- Manifest and README sync ---------------------------------------
 
     def test_manifest_matches_switch_folders(self):
         data = json.loads(MANIFEST.read_text())
         switches = data["switches"]
         self.assertEqual([switch["slug"] for switch in switches], SWITCHES)
-        self.assertEqual(len(switches), 10)
+        self.assertEqual(len(switches), 13)
         categories = {category["id"] for category in data["categories"]}
 
         for index, switch in enumerate(switches, start=1):
@@ -596,6 +695,9 @@ class SwitchCollectionTest(unittest.TestCase):
             "privacy-consent-switch": "consent-switch",
             "availability-status-switch": "status-switch",
             "view-density-switch": "density-switch",
+            "font-size-switch": "font-size-switch",
+            "time-format-switch": "time-format-switch",
+            "stock-status-switch": "stock-switch",
         }
         checks = {
             "mm-in-unit-switch": (
@@ -642,6 +744,24 @@ class SwitchCollectionTest(unittest.TestCase):
                 ".density-switch__option[data-density='compact']",
                 lambda page: self.assertEqual(
                     page.locator("#card-grid").get_attribute("data-density"), "compact"
+                ),
+            ),
+            "font-size-switch": (
+                ".font-size-switch__option[data-size='large']",
+                lambda page: self.assertEqual(
+                    page.locator("#reading-sample").get_attribute("data-size"), "large"
+                ),
+            ),
+            "time-format-switch": (
+                ".time-format-switch__option[data-format='24']",
+                lambda page: self.assertEqual(
+                    page.locator(".schedule__time").first.inner_text(), "07:30"
+                ),
+            ),
+            "stock-status-switch": (
+                ".stock-switch__option[data-stock='out']",
+                lambda page: self.assertEqual(
+                    page.locator("#stock-badge").get_attribute("data-stock"), "out"
                 ),
             ),
         }

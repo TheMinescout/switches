@@ -122,6 +122,31 @@ SWITCHES = [
             ("click", ".density-switch__option[data-density='comfortable']", 700),
         ],
     },
+    {
+        "slug": "font-size-switch",
+        "steps": [
+            ("wait", 700),
+            ("click", ".font-size-switch__option[data-size='large']", 900),
+            ("click", ".font-size-switch__option[data-size='small']", 900),
+            ("click", ".font-size-switch__option[data-size='default']", 700),
+        ],
+    },
+    {
+        "slug": "time-format-switch",
+        "steps": [
+            ("wait", 700),
+            ("click", ".time-format-switch__option[data-format='24']", 900),
+            ("click", ".time-format-switch__option[data-format='12']", 700),
+        ],
+    },
+    {
+        "slug": "stock-status-switch",
+        "steps": [
+            ("wait", 700),
+            ("click", ".stock-switch__option[data-stock='out']", 900),
+            ("click", ".stock-switch__option[data-stock='in']", 700),
+        ],
+    },
 ]
 
 

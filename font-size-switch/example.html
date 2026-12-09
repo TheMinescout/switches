@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text size switch — live example</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1714'/%3E%3Crect x='7' y='12' width='18' height='8' rx='4' fill='none' stroke='%23f7f4ee' stroke-width='2'/%3E%3Ccircle cx='20' cy='16' r='2.6' fill='%23f7f4ee'/%3E%3C/svg%3E">
+<meta name="description" content="A zero-dependency Small / Default / Large text size switch that scales a reading sample.">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eef5f1;
+    --surface: #ffffff;
+    --surface-soft: #f4faf6;
+    --fg: #12211b;
+    --muted: #5a6b63;
+    --border: #dce8e1;
+    --accent: #1f6f5c;
+    --accent-soft: #dff0e9;
+    --track: #e5eee8;
+    --shadow-card: 0 1px 2px rgb(18 33 27 / 0.04), 0 18px 40px -20px rgb(18 33 27 / 0.25);
+    --shadow-lift: 0 0 0 1px rgb(18 33 27 / 0.06), 0 1px 2px rgb(18 33 27 / 0.08), 0 3px 8px -2px rgb(18 33 27 / 0.1);
+    --shadow-press: inset 0 1px 2px rgb(18 33 27 / 0.12), inset 0 0 0 1px rgb(18 33 27 / 0.04);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: clamp(1.25rem, 4vw, 3rem);
+    font-family: var(--font);
+    color: var(--fg);
+    background:
+      radial-gradient(820px 460px at 8% -10%, #e8f6ef 0%, transparent 58%),
+      radial-gradient(760px 420px at 104% 108%, #eef6ff 0%, transparent 55%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .demo { width: min(660px, 100%); }
+
+  .eyebrow {
+    margin: 0 0 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  .lede {
+    margin: 0.6rem 0 1.5rem;
+    max-width: 46ch;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    padding: clamp(1.1rem, 3vw, 1.5rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .card__title { margin: 0; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+  .card__sub { margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--muted); }
+
+  /* --- The switch ------------------------------------------------------- */
+  .font-size-switch {
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: center;
+    height: 2.5rem;
+    padding: 0.22rem;
+    border-radius: 9999px;
+    background: var(--track);
+    box-shadow: var(--shadow-press);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .font-size-switch__thumb {
+    position: absolute;
+    top: 0.22rem;
+    bottom: 0.22rem;
+    left: 0.22rem;
+    width: calc((100% - 0.44rem) / 3);
+    border-radius: 9999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lift);
+    transition: transform 300ms var(--ease);
+  }
+
+  .font-size-switch[data-size="small"] .font-size-switch__thumb { transform: translateX(0); }
+  .font-size-switch[data-size="default"] .font-size-switch__thumb { transform: translateX(100%); }
+  .font-size-switch[data-size="large"] .font-size-switch__thumb { transform: translateX(200%); }
+
+  .font-size-switch__option {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 0.65rem;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-size-switch__option:hover { color: var(--fg); }
+  .font-size-switch__option[aria-pressed="true"] { color: var(--fg); }
+  .font-size-switch__option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* --- Reading sample --------------------------------------------------- */
+  .reading-sample {
+    padding: clamp(1rem, 3vw, 1.35rem);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface-soft);
+    font-size: var(--reading-size, 1rem);
+    line-height: var(--reading-leading, 1.65);
+    transition: font-size 220ms var(--ease), line-height 220ms var(--ease);
+  }
+
+  .reading-sample[data-size="small"] { --reading-size: 0.84rem; --reading-leading: 1.6; }
+  .reading-sample[data-size="default"] { --reading-size: 1rem; --reading-leading: 1.65; }
+  .reading-sample[data-size="large"] { --reading-size: 1.18rem; --reading-leading: 1.7; }
+
+  .reading-sample h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.35em;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .reading-sample p { margin: 0 0 0.75em; color: var(--muted); }
+  .reading-sample p:last-child { margin-bottom: 0; }
+
+  .reading-sample__meta {
+    margin: 0 0 0.7rem;
+    font-size: 0.72em;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .size-summary {
+    margin: 0.9rem 0 0;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .size-summary strong { color: var(--fg); font-weight: 650; }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+    font-size: 0.82rem;
+  }
+
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1px; }
+  .foot a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  html.is-embedded body { padding: 1.25rem; }
+  html.is-embedded .eyebrow,
+  html.is-embedded h1,
+  html.is-embedded .lede,
+  html.is-embedded .foot { display: none; }
+
+  @media (max-width: 460px) {
+    .font-size-switch { width: 100%; }
+    .font-size-switch__option { padding: 0 0.4rem; font-size: 0.72rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="demo">
+  <p class="eyebrow">Minescout switches &middot; 11 / 13</p>
+  <h1>Text size</h1>
+  <p class="lede">A Small / Default / Large control for long-form pages. It scales a reading sample and its line height, so the choice is obvious before you commit.</p>
+
+  <section class="card" data-preview aria-labelledby="card-title">
+    <div class="card__top">
+      <div>
+        <h2 class="card__title" id="card-title">Reading sample</h2>
+        <p class="card__sub">The article below scales with your choice.</p>
+      </div>
+
+      <div class="font-size-switch" id="font-size-switch" role="group" aria-label="Text size" data-size="default">
+        <span class="font-size-switch__thumb" aria-hidden="true"></span>
+        <button class="font-size-switch__option" type="button" data-size="small" aria-pressed="false">Small</button>
+        <button class="font-size-switch__option" type="button" data-size="default" aria-pressed="true">Default</button>
+        <button class="font-size-switch__option" type="button" data-size="large" aria-pressed="false">Large</button>
+      </div>
+    </div>
+
+    <article class="reading-sample" id="reading-sample" data-size="default">
+      <p class="reading-sample__meta">Field notes &middot; 4 min read</p>
+      <h3>The quiet craft of a good setting</h3>
+      <p>A switch is a small promise: change this, and something visible follows. The best ones keep that promise without a flash of layout, a lost focus ring or a value that disagrees with the page.</p>
+      <p>Start with a canonical value, render from it, and let every label follow. Text size is a good test, because the page has to stay readable at every step of the scale.</p>
+    </article>
+
+    <p class="size-summary" id="size-summary"><strong>Default text.</strong> Balanced for most screens and reading distances.</p>
+
+    <p class="visually-hidden" role="status" aria-live="polite" id="live-status">Default text.</p>
+  </section>
+
+  <nav class="foot" aria-label="Switch links">
+    <a href="../index.html">&larr; All switches</a>
+    <a href="how-to-add.md">How to add this switch &rarr;</a>
+  </nav>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  if (new URLSearchParams(window.location.search).has("embed")) {
+    document.documentElement.classList.add("is-embedded");
+  }
+
+  var STORAGE_KEY = "font-size-switch";
+  var SIZES = ["small", "default", "large"];
+  var MODES = {
+    small: {
+      summary: "<strong>Small text.</strong> Fits more on screen, best for dense reference pages.",
+      status: "Small text."
+    },
+    default: {
+      summary: "<strong>Default text.</strong> Balanced for most screens and reading distances.",
+      status: "Default text."
+    },
+    large: {
+      summary: "<strong>Large text.</strong> Roomier lines for comfortable reading.",
+      status: "Large text."
+    }
+  };
+
+  var root = document.getElementById("font-size-switch");
+  var buttons = Array.prototype.slice.call(root.querySelectorAll(".font-size-switch__option"));
+  var sample = document.getElementById("reading-sample");
+  var summary = document.getElementById("size-summary");
+  var status = document.getElementById("live-status");
+
+  var size = "default";
+
+  function render() {
+    var mode = MODES[size];
+    root.dataset.size = size;
+    sample.dataset.size = size;
+    buttons.forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.size === size));
+    });
+    summary.innerHTML = mode.summary;
+    status.textContent = mode.status;
+  }
+
+  function setSize(next) {
+    if (SIZES.indexOf(next) === -1 || next === size) return;
+    size = next;
+    try { localStorage.setItem(STORAGE_KEY, size); } catch (err) { /* storage may be unavailable */ }
+    render();
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () { setSize(button.dataset.size); });
+  });
+
+  root.addEventListener("keydown", function (event) {
+    var index = SIZES.indexOf(size);
+    var next = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = SIZES[Math.min(index + 1, SIZES.length - 1)];
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = SIZES[Math.max(index - 1, 0)];
+    else if (event.key === "Home") next = SIZES[0];
+    else if (event.key === "End") next = SIZES[SIZES.length - 1];
+    if (next === null) return;
+    event.preventDefault();
+    setSize(next);
+    buttons[SIZES.indexOf(size)].focus();
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (SIZES.indexOf(saved) !== -1) size = saved;
+  } catch (err) { /* storage may be unavailable */ }
+
+  render();
+})();
+</script>
+</body>
+</html>
